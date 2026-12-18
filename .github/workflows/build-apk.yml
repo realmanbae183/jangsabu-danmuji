@@ -1,0 +1,84 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare Web Bundle (www)
+        run: |
+          mkdir -p www
+          cp index.html config.js db.js manifest.json sw.js www/
+          cp -r assets icons www/
+
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply Pre-Generated App Icons & Portrait Lock
+        run: |
+          cp -r icons/android/mipmap-* android/app/src/main/res/
+          python3 - << 'EOF'
+          import re
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              xml = f.read()
+          if 'android:screenOrientation' not in xml:
+              xml = re.sub(
+                  r'(<activity\b[^>]*android:name="\.MainActivity")',
+                  r'\1 android:screenOrientation="portrait"',
+                  xml,
+                  count=1
+              )
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          EOF
+
+      - name: Build Android Debug APK (Installable on Any Android Phone)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../jangsabu-danmuji.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jangsabu-danmuji-apk
+          path: jangsabu-danmuji.apk
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-latest
+          name: "장사부 통단무지 빨리 먹기 APK (최신판)"
+          body: |
+            ### 신서하가 만든 장사부의 통단무지 빨리 먹기 (Android APK)
+            - 아래 **`jangsabu-danmuji.apk`** 파일을 눌러 다운로드 후 설치하세요!
+            - 안드로이드 설치 시 '출처를 알 수 없는 앱 허용' 팝업이 뜨면 허용을 눌러주시면 바로 설치됩니다.
+          files: jangsabu-danmuji.apk
+          make_latest: true

@@ -1,0 +1,10 @@
+{
+  "appId": "com.shinseoha.jangsabudanmuji",
+  "appName": "장사부 단무지",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#FFFFFF"
+  }
+}

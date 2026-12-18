@@ -1,0 +1,13 @@
+{
+  "name": "jangsabu-danmuji-app",
+  "version": "1.0.0",
+  "description": "신서하가 만든 장사부의 통단무지 빨리 먹기 Android APK & PWA",
+  "private": true,
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}

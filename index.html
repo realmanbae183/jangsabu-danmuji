@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1565C0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="장사부 단무지" />
+  <title>신서하가 만든 장사부의 통단무지 빨리 먹기</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --blue-main: #1565C0;
+      --blue-deep: #0D47A1;
+      --blue-light: #2979FF;
+      --danmuji: #FFD600;
+      --danmuji-dark: #F59E0B;
+      --danmuji-edge: #B45309;
+      --wood-top: #C88A55;
+      --wood-dark: #8D5524;
+      --cream: #FFF8DC;
+      --ink: #1F2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .scene.active {
+      display: flex;
+    }
+
+    /* ================= 1. 신서하 게임즈 오프닝 (순백색 3.5초) ================= */
+    #scene-splash {
+      background: #FFFFFF;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      z-index: 40;
+      animation: fadeIn 0.4s ease;
+    }
+    .splash-emblem {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      border-radius: 32px;
+      background: linear-gradient(155deg, #1E88E5, #0D47A1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 30px rgba(21, 101, 192, 0.25);
+      margin-bottom: 22px;
+      animation: splashPop 0.7s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+    }
+    .splash-emblem-inner {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #FFFBE8;
+      border: 5px solid #FFD600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .splash-emblem-inner img {
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+    }
+    .splash-danmuji-badge {
+      position: absolute;
+      right: -8px;
+      bottom: -6px;
+      width: 30px;
+      height: 52px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #FFE44D, #FFD600 65%, #F59E0B);
+      border: 3px solid #92400E;
+      transform: rotate(12deg);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    }
+    .splash-company {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #0F172A;
+      margin: 0;
+      opacity: 0;
+      animation: slideUpFade 0.6s 0.35s ease forwards;
+    }
+    .splash-sub {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: #1565C0;
+      margin: 8px 0 28px;
+      opacity: 0;
+      animation: slideUpFade 0.6s 0.55s ease forwards;
+    }
+    .splash-bar-wrap {
+      width: 210px;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1565C0, #FFD600);
+      border-radius: 99px;
+      transition: width 3.4s linear;
+    }
+    .splash-credit {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    /* ================= 2. 장사부 입장 컷신 ================= */
+    #scene-entrance {
+      background: #0F172A;
+      position: relative;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 12px) 16px calc(env(safe-area-inset-bottom, 12px) + 18px);
+    }
+    .entrance-bg {
+      position: absolute;
+      inset: 0;
+      background: url("./assets/jangsabu-night.jpg") center 28% / cover no-repeat;
+      filter: brightness(0.76) contrast(1.06);
+      transition: transform 1.2s ease, filter 1.2s ease;
+    }
+    #scene-entrance.entering .entrance-bg {
+      transform: scale(1.42) translateY(-4%);
+      filter: brightness(1.08) blur(1.5px);
+    }
+    .entrance-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 20, 40, 0.72) 0%, rgba(10, 20, 40, 0.16) 44%, rgba(10, 20, 40, 0.88) 100%);
+      pointer-events: none;
+    }
+    .entrance-top {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .top-utility-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chip-btn {
+      border: none;
+      background: rgba(15, 23, 42, 0.76);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 99px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip-btn.accent {
+      background: linear-gradient(135deg, #FFD600, #F59E0B);
+      color: #1F2937;
+      border: none;
+    }
+    .signboard-card {
+      background: linear-gradient(180deg, #1E88E5 0%, #1565C0 60%, #0D47A1 100%);
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(13, 71, 161, 0.55);
+    }
+    .signboard-maker {
+      display: inline-block;
+      background: #FFD600;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 5px;
+    }
+    .signboard-title {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin: 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    .signboard-sub {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .sync-status-pill {
+      align-self: center;
+      background: rgba(15, 23, 42, 0.78);
+      color: #E2E8F0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+    }
+    .sync-status-pill.cloud-on {
+      border-color: rgba(74, 222, 128, 0.6);
+      color: #BBF7D0;
+    }
+
+    .entrance-stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 12px;
+    }
+    .speech-bubble {
+      background: #fff;
+      color: #111827;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 18px;
+      border: 3px solid #111827;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+      position: relative;
+      margin-bottom: 12px;
+      animation: floatY 2.2s ease-in-out infinite;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 9px 0;
+      border-style: solid;
+      border-color: #111827 transparent transparent;
+    }
+    .wooseok-entrance {
+      width: 146px;
+      height: 146px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+      animation: bounceIdle 1.3s ease-in-out infinite;
+      transition: transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 1.1s ease;
+    }
+    #scene-entrance.entering .wooseok-entrance {
+      animation: none;
+      transform: translateY(-105px) scale(0.45);
+      opacity: 0;
+    }
+    .door-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 52%, #FFFDE7 0%, #FFE082 55%, #FFFFFF 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 0.45s ease;
+    }
+    #scene-entrance.door-open .door-flash {
+      opacity: 1;
+    }
+
+    .entrance-bottom {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .primary-cta {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: 19px;
+      font-weight: 900;
+      color: #111827;
+      background: linear-gradient(180deg, #FFE44D 0%, #FFD600 65%, #F59E0B 100%);
+      box-shadow: 0 6px 0 #B45309, 0 12px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .primary-cta:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #B45309;
+    }
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ghost-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 11px 10px;
+      border-radius: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    /* ================= 3. 메인 게임 무대 (장사부 테이블 + 두 손 통단무지) ================= */
+    #scene-game {
+      background: linear-gradient(180deg, #3E2723 0%, #5D4037 46%, #4E342E 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    /* 식당 벽돌 패턴 */
+    .wall-pattern {
+      position: absolute;
+      inset: 0 0 34% 0;
+      background-image:
+        linear-gradient(335deg, rgba(0,0,0,0.16) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(0,0,0,0.16) 23px, transparent 23px),
+        linear-gradient(335deg, rgba(0,0,0,0.12) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(0,0,0,0.12) 23px, transparent 23px);
+      background-size: 58px 58px;
+      background-color: #4A3228;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    /* 피버 집중선 */
+    .fever-lines {
+      position: absolute;
+      inset: -40%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 214, 0, 0.24) 0deg 6deg,
+        transparent 6deg 16deg
+      );
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.25s ease;
+      animation: spinSlow 4s linear infinite;
+    }
+    #scene-game.fever .fever-lines {
+      opacity: 1;
+    }
+
+    .game-header {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(180deg, #1E88E5 0%, #1565C0 100%);
+      padding: calc(env(safe-area-inset-top, 8px) + 8px) 12px 10px;
+      border-bottom: 3px solid #FFD600;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+    .game-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mini-logo {
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-logo-badge {
+      background: #fff;
+      color: #1565C0;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .hdr-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .icon-mini-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(13, 71, 161, 0.65);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.85fr;
+      gap: 6px;
+    }
+    .hud-box {
+      background: rgba(10, 28, 64, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .hud-label {
+      font-size: 10px;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+    .hud-val {
+      font-size: 19px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .hud-val.yellow { color: #FFD600; }
+
+    .fever-bar-wrap {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fever-tag {
+      font-size: 11px;
+      font-weight: 900;
+      color: #FFE082;
+      white-space: nowrap;
+    }
+    .fever-track {
+      flex: 1;
+      height: 9px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .fever-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #FBBF24, #F97316, #EF4444);
+      transition: width 0.08s linear;
+    }
+
+    /* 탭 무대 영역 */
+    .tap-arena {
+      position: relative;
+      flex: 1;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .fever-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: linear-gradient(90deg, #EF4444, #F97316, #FACC15);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 99px;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 12;
+      white-space: nowrap;
+    }
+    #scene-game.fever .fever-banner {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* 캐릭터 + 두 손으로 잡고 먹는 통단무지 SVG 컨테이너 */
+    .character-stage {
+      position: relative;
+      width: 310px;
+      height: 340px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: -14px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    #wooseok-svg {
+      width: 300px;
+      height: 330px;
+      overflow: visible;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+      transition: transform 0.05s ease-out;
+    }
+    #wooseok-svg.chomp {
+      transform: scale(1.045, 0.965) translateY(3px);
+    }
+
+    /* 식당 원목 테이블 + 남은 통단무지 접시 */
+    .table-surface {
+      position: relative;
+      width: 100%;
+      height: 31%;
+      min-height: 172px;
+      background: linear-gradient(180deg, #D99B66 0%, #B87333 38%, #8D5524 100%);
+      border-top: 8px solid #6D3B16;
+      box-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px calc(env(safe-area-inset-bottom, 10px) + 14px);
+      z-index: 7;
+    }
+
+    .current-bite-wrap {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(58, 30, 12, 0.65);
+      border: 2px solid rgba(255, 224, 130, 0.45);
+      border-radius: 14px;
+      padding: 8px 12px;
+      color: #FFF8E1;
+    }
+    .bite-top-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .bite-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.42);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bite-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #FFD600, #FEF08A);
+      transition: width 0.06s ease-out;
+      border-radius: 99px;
+    }
+
+    /* 접시 위 남은 통단무지 시각화 */
+    .plate-zone {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .danmuji-plate {
+      flex: 1;
+      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+      border: 3px solid #94A3B8;
+      border-radius: 99px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+    }
+    .mini-stick {
+      width: 15px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #FFF176, #FFD600 60%, #F59E0B);
+      border: 2px solid #B45309;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .mini-stick.eaten {
+      opacity: 0.14;
+      transform: scale(0.55);
+      background: #94A3B8;
+      border-color: #64748B;
+    }
+    .mini-stick.current {
+      transform: translateY(-4px) scale(1.12);
+      box-shadow: 0 0 10px rgba(255, 214, 0, 0.95);
+      border-color: #DC2626;
+    }
+
+    .tap-hint-pill {
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFD600;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 9px 18px;
+      border-radius: 99px;
+      border: 2px solid #FFD600;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      animation: pulseHint 1.1s ease-in-out infinite;
+    }
+
+    /* 카운트다운 / 시작 오버레이 */
+    .ready-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      padding: 20px;
+      text-align: center;
+    }
+    .ready-overlay.hidden { display: none; }
+    .ready-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 320px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      border: 4px solid #1565C0;
+    }
+    .ready-card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .ready-card p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #475569;
+      font-weight: 600;
+    }
+    .countdown-num {
+      font-size: 86px;
+      font-weight: 900;
+      color: #FFD600;
+      text-shadow: 0 6px 0 #B45309, 0 14px 30px rgba(0, 0, 0, 0.6);
+      animation: countPop 0.55s ease;
+    }
+
+    /* 플로팅 효과 (아삭! + 단무지 부스러기) */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+    .pop-text {
+      position: absolute;
+      font-weight: 900;
+      font-size: 22px;
+      color: #FFD600;
+      -webkit-text-stroke: 1.5px #7C2D12;
+      text-shadow: 0 3px 6px rgba(0,0,0,0.35);
+      animation: popFloat 0.58s ease-out forwards;
+      white-space: nowrap;
+    }
+    .crumb {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #FFD600;
+      border: 1.5px solid #B45309;
+      animation: crumbFly 0.55s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+    }
+
+    /* ================= 4. 완식 결과 화면 ================= */
+    #scene-result {
+      background: linear-gradient(180deg, #0D47A1 0%, #1565C0 45%, #1E293B 100%);
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) 16px calc(env(safe-area-inset-bottom, 12px) + 16px);
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .result-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border: 4px solid #FFD600;
+      margin: auto 0;
+    }
+    .result-badge {
+      display: inline-block;
+      background: #DBEAFE;
+      color: #1D4ED8;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .result-time {
+      font-size: 46px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.05;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-title-rank {
+      font-size: 17px;
+      font-weight: 900;
+      color: #D97706;
+      margin-bottom: 10px;
+    }
+    .result-meta {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .full-bunny-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 8px;
+      position: relative;
+    }
+    .full-bunny-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scaleX(1.16) scaleY(0.95);
+    }
+    .nickname-box {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .nickname-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .nick-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .nick-input {
+      flex: 1;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      outline: none;
+    }
+    .nick-input:focus {
+      border-color: #1565C0;
+    }
+    .save-nick-btn {
+      border: none;
+      border-radius: 12px;
+      background: #1565C0;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 0 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .save-nick-btn.saved {
+      background: #059669;
+    }
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .res-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .res-btn.share {
+      grid-column: span 2;
+      background: linear-gradient(180deg, #FFE44D, #FFD600);
+      color: #111827;
+      box-shadow: 0 4px 0 #B45309;
+    }
+    .res-btn.retry {
+      background: #0F172A;
+      color: #fff;
+    }
+    .res-btn.rank {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    /* ================= 모달 (명예의 전당 / 서버 설정) ================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-panel {
+      width: 100%;
+      max-height: 86%;
+      background: #fff;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal-head {
+      background: linear-gradient(135deg, #1E88E5, #0D47A1);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .close-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F1F5F9;
+      padding: 6px;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      background: transparent;
+      color: #64748B;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #1565C0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .cloud-banner {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #78350F;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .cloud-banner.connected {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+    }
+    .rank-item.mine {
+      background: #EFF6FF;
+      border-color: #60A5FA;
+    }
+    .rank-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .rank-item.top1 .rank-num { background: #FFD600; color: #78350F; }
+    .rank-item.top2 .rank-num { background: #CBD5E1; color: #1E293B; }
+    .rank-item.top3 .rank-num { background: #FDBA74; color: #7C2D12; }
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .rank-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-sub {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .rank-score {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rank-sec {
+      font-size: 16px;
+      font-weight: 900;
+      color: #1565C0;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-sync {
+      font-size: 10px;
+      font-weight: 700;
+      color: #059669;
+    }
+    .modal-footer {
+      padding: 10px 14px;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #F8FAFC;
+    }
+    .foot-btn {
+      flex: 1;
+      min-width: 90px;
+      border: 1.5px solid #CBD5E1;
+      background: #fff;
+      color: #334155;
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 토스트 */
+    #toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 컨페티 캔버스 */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes splashPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUpFade {
+      0% { transform: translateY(14px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes bounceIdle {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.03, 0.97); }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes countPop {
+      0% { transform: scale(1.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes popFloat {
+      0% { transform: translate(-50%, 0) scale(0.75); opacity: 1; }
+      100% { transform: translate(-50%, -68px) scale(1.2); opacity: 0; }
+    }
+    @keyframes crumbFly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.3); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ================= SCENE 1: 신서하 게임즈 오프닝 (순백색 3.5초) ================= -->
+    <section id="scene-splash" class="scene active">
+      <div class="splash-emblem">
+        <div class="splash-emblem-inner">
+          <img src="./assets/character.png" alt="우석이" />
+        </div>
+        <div class="splash-danmuji-badge"></div>
+      </div>
+      <h1 class="splash-company">신서하 게임즈</h1>
+      <div class="splash-sub">SHIN SEOHA GAMES</div>
+      <div class="splash-bar-wrap">
+        <div id="splash-bar" class="splash-bar-fill"></div>
+      </div>
+      <div class="splash-credit">장사부 공식 통단무지 스피드 먹방</div>
+    </section>
+
+    <!-- ================= SCENE 2: 장사부 외관 & 입장 컷신 ================= -->
+    <section id="scene-entrance" class="scene">
+      <div class="entrance-bg"></div>
+      <div class="entrance-vignette"></div>
+      <div class="door-flash"></div>
+
+      <div class="entrance-top">
+        <div class="top-utility-row">
+          <button id="btn-install-app" class="chip-btn accent" style="display:none;">📲 앱 설치</button>
+          <div style="display:flex; gap:6px; margin-left:auto;">
+            <button id="btn-sound-home" class="chip-btn">🔊 소리 ON</button>
+            <button id="btn-settings-home" class="chip-btn">⚙️ 기록서버</button>
+            <button id="btn-skip-cutscene" class="chip-btn">바로 입장 &raquo;</button>
+          </div>
+        </div>
+
+        <div class="signboard-card">
+          <div class="signboard-maker">✨ 신서하 게임즈 오리지널</div>
+          <h2 class="signboard-title">신서하가 만든<br />장사부의 통단무지 빨리 먹기</h2>
+          <div class="signboard-sub">두 손으로 길쭉한 통단무지 10개를 아삭아삭!</div>
+        </div>
+
+        <button id="sync-status-pill" class="sync-status-pill">🔄 기록 서버 확인 중...</button>
+      </div>
+
+      <div class="entrance-stage">
+        <div id="entrance-bubble" class="speech-bubble">통단무지 10개 먹으러 왔다~!</div>
+        <img id="wooseok-entrance" class="wooseok-entrance" src="./assets/character.png" alt="우석이" />
+      </div>
+
+      <div class="entrance-bottom">
+        <button id="btn-enter-shop" class="primary-cta">🚪 장사부 입장하기!</button>
+        <div class="secondary-row">
+          <button id="btn-open-ranking-home" class="ghost-btn">🏆 명예의 전당</button>
+          <button id="btn-share-home" class="ghost-btn">📤 친구에게 링크 공유</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 3: 장사부 실내 테이블 & 통단무지 10개 먹방 ================= -->
+    <section id="scene-game" class="scene">
+      <div class="wall-pattern"></div>
+      <div class="fever-lines"></div>
+      <div id="fx-layer" class="fx-layer"></div>
+
+      <header class="game-header">
+        <div class="game-header-top">
+          <div class="mini-logo">
+            <span class="mini-logo-badge">장사부</span>
+            <span>신서하의 통단무지 빨리 먹기</span>
+          </div>
+          <div class="hdr-actions">
+            <button id="btn-sound-game" class="icon-mini-btn">🔊</button>
+            <button id="btn-rank-game" class="icon-mini-btn">🏆</button>
+            <button id="btn-home-game" class="icon-mini-btn">🏠</button>
+          </div>
+        </div>
+
+        <div class="hud-grid">
+          <div class="hud-box">
+            <div class="hud-label">⏱ 경과 시간</div>
+            <div id="hud-time" class="hud-val">0.00초</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">🟡 먹은 통단무지</div>
+            <div id="hud-count" class="hud-val yellow">0 / 10</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">⚡ 초당 연타</div>
+            <div id="hud-cps" class="hud-val">0.0</div>
+          </div>
+        </div>
+
+        <div class="fever-bar-wrap">
+          <span class="fever-tag">🔥 피버</span>
+          <div class="fever-track"><div id="fever-fill" class="fever-fill"></div></div>
+        </div>
+      </header>
+
+      <div id="tap-arena" class="tap-arena">
+        <div class="fever-banner">🔥 피버 타임! 아삭 1.5배속! 🔥</div>
+
+        <!-- 두 손으로 통단무지를 직접 잡고 입으로 베어 먹는 우석이 SVG -->
+        <div class="character-stage">
+          <svg id="wooseok-svg" viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="danmujiGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFF59D" />
+                <stop offset="28%" stop-color="#FFE033" />
+                <stop offset="78%" stop-color="#FFD600" />
+                <stop offset="100%" stop-color="#E6A100" />
+              </linearGradient>
+              <linearGradient id="earPink" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FBCFE8" />
+                <stop offset="100%" stop-color="#F9A8D4" />
+              </linearGradient>
+              <clipPath id="danmujiClip">
+                <!-- JavaScript가 먹을수록 위쪽(y)을 아래로 깎아 통단무지가 입에서부터 짧아짐! -->
+                <rect id="danmuji-clip-rect" x="118" y="160" width="64" height="165" rx="18" />
+              </clipPath>
+            </defs>
+
+            <!-- 왼쪽/오른쪽 토끼 귀 (연타 시 팔랑팔랑) -->
+            <g id="ear-left" style="transform-origin: 122px 92px; transition: transform 0.06s;">
+              <path d="M112 96 C98 52, 92 14, 108 12 C123 10, 134 52, 134 92 Z" fill="#FFF6D6" stroke="#111111" stroke-width="6.5" stroke-linejoin="round" />
+              <path d="M113 88 C105 55, 103 26, 110 24 C118 22, 125 54, 126 86 Z" fill="url(#earPink)" />
+            </g>
+            <g id="ear-right" style="transform-origin: 168px 92px; transition: transform 0.06s;">
+              <path d="M150 92 C148 48, 152 10, 169 12 C185 14, 182 54, 172 95 Z" fill="#FFF6D6" stroke="#111111" stroke-width="6.5" stroke-linejoin="round" />
+              <path d="M158 86 C158 54, 161 24, 168 24 C174 25, 173 54, 166 87 Z" fill="url(#earPink)" />
+            </g>
+
+            <!-- 둥글둥글 크림색 우석이 몸통/얼굴 -->
+            <path d="M150 86 C214 86, 250 128, 248 188 C246 254, 214 294, 150 294 C86 294, 54 254, 52 188 C50 128, 86 86, 150 86 Z"
+                  fill="#FFF6D6" stroke="#111111" stroke-width="7" stroke-linejoin="round" />
+
+            <!-- 눈썹 (원본 우석이 특유의 둥근 눈썹) -->
+            <path d="M84 146 C90 120, 114 112, 130 116" fill="none" stroke="#111111" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M216 144 C210 118, 186 112, 170 116" fill="none" stroke="#111111" stroke-width="5.5" stroke-linecap="round" />
+
+            <!-- 눈 (기본 눈 vs 피버 반짝눈) -->
+            <g id="eyes-normal">
+              <ellipse cx="118" cy="150" rx="11.5" ry="12.5" fill="#111111" />
+              <circle cx="114" cy="145" r="4" fill="#FFFFFF" />
+              <circle cx="122" cy="154" r="2" fill="#FFFFFF" />
+
+              <ellipse cx="182" cy="150" rx="11.5" ry="12.5" fill="#111111" />
+              <circle cx="178" cy="145" r="4" fill="#FFFFFF" />
+              <circle cx="186" cy="154" r="2" fill="#FFFFFF" />
+            </g>
+            <g id="eyes-fever" style="display:none;">
+              <path d="M106 144 L126 152 L106 160" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M194 144 L174 152 L194 160" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- 핑크 볼터치 + 3줄 빗금 (먹을수록 볼이 빵빵해짐!) -->
+            <g id="cheek-left" style="transform-origin: 86px 176px; transition: transform 0.06s;">
+              <ellipse cx="86" cy="176" rx="18" ry="12" fill="#F9A8D4" opacity="0.88" />
+              <line x1="77" y1="173" x2="75" y2="180" stroke="#111" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="85" y1="172" x2="84" y2="180" stroke="#111" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="93" y1="173" x2="92" y2="180" stroke="#111" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+            <g id="cheek-right" style="transform-origin: 214px 176px; transition: transform 0.06s;">
+              <ellipse cx="214" cy="176" rx="18" ry="12" fill="#F9A8D4" opacity="0.88" />
+              <line x1="207" y1="173" x2="206" y2="180" stroke="#111" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="215" y1="172" x2="214" y2="180" stroke="#111" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="223" y1="173" x2="222" y2="180" stroke="#111" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+
+            <!-- 우석이 입: 기본 'w' 입 vs '와앙!' 크게 벌린 입 -->
+            <g id="mouth-idle">
+              <path d="M136 171 Q143 181 150 172 Q157 181 164 171" fill="none" stroke="#111111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g id="mouth-bite" style="display:none;">
+              <ellipse cx="150" cy="179" rx="26" ry="20" fill="#991B1B" stroke="#111111" stroke-width="5.5" />
+              <ellipse cx="150" cy="190" rx="16" ry="8" fill="#FB7185" />
+              <!-- 윗니 -->
+              <rect x="141" y="162" width="8" height="8" rx="2" fill="#FFFFFF" stroke="#111" stroke-width="2" />
+              <rect x="151" y="162" width="8" height="8" rx="2" fill="#FFFFFF" stroke="#111" stroke-width="2" />
+            </g>
+
+            <!-- ★ 두 손으로 꼭 쥐고 입으로 가져가는 길쭉한 통단무지 그룹 ★ -->
+            <g id="danmuji-hold-group" style="transition: transform 0.055s ease-out;">
+              <!-- 길쭉한 통단무지 본체 (위쪽부터 베어 먹혀서 짧아짐) -->
+              <g clip-path="url(#danmujiClip)">
+                <rect x="124" y="162" width="52" height="156" rx="24" fill="url(#danmujiGrad)" stroke="#92400E" stroke-width="5" />
+                <!-- 통단무지 광택 & 결 -->
+                <rect x="133" y="178" width="9" height="122" rx="4.5" fill="#FFFDE7" opacity="0.68" />
+                <line x1="152" y1="196" x2="165" y2="196" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+                <line x1="146" y1="226" x2="163" y2="226" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+                <line x1="150" y1="256" x2="166" y2="256" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+              </g>
+              <!-- 베어 문 단면(아삭아삭 톱니 자국) -->
+              <path id="bite-edge-path" d="M124 176 Q134 166 142 175 Q150 165 158 175 Q167 166 176 176"
+                    fill="none" stroke="#92400E" stroke-width="4.5" stroke-linecap="round" style="display:none;" />
+
+              <!-- 두 손 (왼손 + 오른손이 통단무지 양옆을 꽉 감싸 쥐고 있음!) -->
+              <g id="paws-group">
+                <!-- 왼팔/왼손 -->
+                <path d="M74 224 C92 238, 114 242, 134 236 C143 233, 144 218, 134 214 C118 209, 102 211, 86 202"
+                      fill="#FFF6D6" stroke="#111111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- 오른팔/오른손 -->
+                <path d="M226 224 C208 238, 186 242, 166 236 C157 233, 156 218, 166 214 C182 209, 198 211, 214 202"
+                      fill="#FFF6D6" stroke="#111111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 장사부 원목 테이블 -->
+        <div class="table-surface">
+          <div class="current-bite-wrap">
+            <div class="bite-top-row">
+              <span id="current-danmuji-label">🟡 1번째 통단무지 먹는 중</span>
+              <span id="current-bite-pct">남은 길이 100%</span>
+            </div>
+            <div class="bite-track">
+              <div id="bite-fill" class="bite-fill"></div>
+            </div>
+          </div>
+
+          <div class="plate-zone">
+            <div id="danmuji-plate" class="danmuji-plate" aria-label="남은 통단무지 접시"></div>
+          </div>
+
+          <div id="tap-hint-pill" class="tap-hint-pill">👆 화면을 미친 듯이 두드리세요! (양손 연타 가능!)</div>
+        </div>
+      </div>
+
+      <!-- 시작 전 준비 / 카운트다운 오버레이 -->
+      <div id="ready-overlay" class="ready-overlay">
+        <div id="ready-card" class="ready-card">
+          <h2>🪑 장사부 자리 착석 완료!</h2>
+          <p>
+            우석이가 두 손으로 <b>길쭉한 통단무지 10개</b>를 잡았습니다.<br />
+            화면을 빠르게 연타해서 10개를 전부 완식하세요!<br />
+            <span style="color:#1565C0;">(PC: 클릭 또는 스페이스바 연타)</span>
+          </p>
+          <button id="btn-start-match" class="primary-cta" style="font-size:17px; padding:14px;">🔥 먹방 시작! (3초 카운트)</button>
+        </div>
+        <div id="countdown-num" class="countdown-num" style="display:none;">3</div>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 4: 완식 결과 & 영구 기록 등록 ================= -->
+    <section id="scene-result" class="scene">
+      <div class="result-card">
+        <div class="result-badge">🎉 장사부 통단무지 10개 완식!</div>
+        <div class="full-bunny-wrap">
+          <img src="./assets/character.png" alt="배부른 우석이" />
+        </div>
+        <div id="result-time" class="result-time">0.00초</div>
+        <div id="result-rank-title" class="result-title-rank">⚡ 장사부 단무지 전설</div>
+        <div class="result-meta">
+          <span id="result-cps">평균 0.0타/초</span>
+          <span>•</span>
+          <span id="result-placement">순위 계산 중...</span>
+        </div>
+
+        <div id="autosave-pill" class="autosave-pill">✅ 이 기기에 기록 자동 보호 완료!</div>
+
+        <div class="nickname-box">
+          <label for="input-nickname">🏅 명예의 전당에 남길 이름 (엄마, 언니, 친구들과 경쟁!)</label>
+          <div class="nick-input-row">
+            <input id="input-nickname" class="nick-input" type="text" maxlength="14" placeholder="예: 신서하, 엄마, 우석이" />
+            <button id="btn-save-nickname" class="save-nick-btn">기록 등록</button>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-share-result" class="res-btn share">📤 친구·가족에게 기록 도전장 보내기</button>
+          <button id="btn-retry" class="res-btn retry">🔁 바로 다시 도전</button>
+          <button id="btn-open-ranking-result" class="res-btn rank">🏆 명예의 전당</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODAL 1: 명예의 전당 (전체 랭킹 + 내 영구 보관함) ================= -->
+    <div id="modal-ranking" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-head">
+          <h3>🏆 장사부 통단무지 명예의 전당</h3>
+          <button class="close-btn" data-close="modal-ranking">&times;</button>
+        </div>
+        <div class="modal-tabs">
+          <button id="tab-global" class="tab-btn active">🌍 전체 TOP 50</button>
+          <button id="tab-mine" class="tab-btn">📒 내 기록 보관함</button>
+        </div>
+        <div class="modal-body">
+          <div id="ranking-cloud-banner" class="cloud-banner">동기화 상태 확인 중...</div>
+          <div id="ranking-list" class="rank-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-sync-now" class="foot-btn">🔄 서버 동기화</button>
+          <button id="btn-export-json" class="foot-btn">💾 기록 백업</button>
+          <button id="btn-import-json" class="foot-btn">📂 백업 복원</button>
+          <input id="file-import-json" type="file" accept=".json" style="display:none;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL 2: 클라우드 기록 서버 설정 ================= -->
+    <div id="modal-settings" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-head">
+          <h3>⚙️ 영구 기록 서버(Firebase) 설정</h3>
+          <button class="close-btn" data-close="modal-settings">&times;</button>
+        </div>
+        <div class="modal-body" style="font-size:13px; line-height:1.55; color:#334155;">
+          <p style="margin-top:0;">
+            <b>내 핸드폰 기록</b>은 인터넷이 없어도 <b>IndexedDB + LocalStorage 이중 백업</b>으로 절대 사라지지 않습니다.
+          </p>
+          <p>
+            여기에 무료 <b>Firebase Realtime Database 주소</b>를 연결하면 엄마·언니·친구들 핸드폰과 APK에서도 <b>실시간으로 모든 기록이 영구 공유</b>됩니다!
+          </p>
+          <label for="input-db-url" style="display:block; font-weight:900; margin-bottom:6px; color:#0F172A;">
+            Firebase Realtime Database 주소
+          </label>
+          <input id="input-db-url" class="nick-input" style="width:100%; font-size:13px; margin-bottom:8px;"
+                 placeholder="https://프로젝트명-default-rtdb.asia-southeast1.firebasedatabase.app" />
+          <div id="db-test-msg" style="font-size:12px; font-weight:800; min-height:18px; margin-bottom:10px;"></div>
+          <button id="btn-save-db-url" class="primary-cta" style="font-size:15px; padding:12px;">☁️ 연결 테스트 및 저장</button>
+          <p style="font-size:11.5px; color:#64748B; margin-top:12px;">
+            ※ 모든 친구에게 자동 적용하려면 GitHub 저장소의 <code>config.js</code> 파일 안에 위 주소를 1줄 적어 저장(Commit)하시면 됩니다!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast">알림</div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./db.js"></script>
+  <script>
+    (function () {
+      const CFG = window.APP_CONFIG || { TOTAL_DANMUJI: 10, TAPS_PER_DANMUJI: 12 };
+      const TOTAL_DANMUJI = CFG.TOTAL_DANMUJI || 10;
+      const TAPS_PER_DANMUJI = CFG.TAPS_PER_DANMUJI || 12;
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+      const scenes = {
+        splash: $("scene-splash"),
+        entrance: $("scene-entrance"),
+        game: $("scene-game"),
+        result: $("scene-result")
+      };
+
+      // State
+      let soundEnabled = true;
+      let audioCtx = null;
+      let deferredInstallPrompt = null;
+      let currentTab = "global";
+
+      let gameState = {
+        running: false,
+        startTime: 0,
+        rafId: null,
+        eatenCount: 0,
+        currentHP: TAPS_PER_DANMUJI,
+        totalTaps: 0,
+        tapTimestamps: [],
+        feverGauge: 0,
+        feverActive: false,
+        biteResetTimer: null,
+        lastRecord: null
+      };
+
+      // ================= Toast =================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      // ================= Web Audio Synthesizer =================
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playCrunch(isFever) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dur = 0.065;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const env = Math.pow(1 - i / data.length, 1.6);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(isFever ? 2600 + Math.random() * 600 : 1850 + Math.random() * 450, now);
+        filter.Q.setValueAtTime(2.2, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + dur);
+
+        src.connect(filter).connect(gain).connect(ctx.destination);
+        src.start(now);
+      }
+
+      function playGulp() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.16);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.17);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      function playDoorChime() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [1046.5, 1318.5, 1568.0].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.2, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.11 + 0.45);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.46);
+        });
+      }
+
+      function playBeep(high) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(high ? 880 : 440, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.18);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      function playFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.1);
+          gain.gain.setValueAtTime(0.22, now + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.1 + 0.45);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + i * 0.1);
+          osc.stop(now + i * 0.1 + 0.46);
+        });
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        $("btn-sound-home").textContent = soundEnabled ? "🔊 소리 ON" : "🔇 소리 OFF";
+        $("btn-sound-game").textContent = soundEnabled ? "🔊" : "🔇";
+        showToast(soundEnabled ? "🔊 사운드 켜짐" : "🔇 사운드 꺼짐");
+      }
+
+      // ================= Scene Switching =================
+      function showScene(name) {
+        Object.keys(scenes).forEach((k) => scenes[k].classList.toggle("active", k === name));
+      }
+
+      // ================= Sync Status Indicator =================
+      async function refreshSyncStatus() {
+        const pill = $("sync-status-pill");
+        const result = await window.JangsabuDB.syncAll();
+        if (result.cloudConnected) {
+          pill.classList.add("cloud-on");
+          pill.textContent = `☁️ 실시간 클라우드 영구저장 연결됨 (${result.records.length}개 기록)`;
+        } else if (window.JangsabuDB.getDbUrl()) {
+          pill.classList.remove("cloud-on");
+          pill.textContent = `🟡 오프라인 안전모드 (내 기기 이중보관 ${result.records.length}개)`;
+        } else {
+          pill.classList.remove("cloud-on");
+          pill.textContent = `📱 내 기기 영구보관 중 (${result.records.length}개) · 서버연결 ⚙️`;
+        }
+        return result;
+      }
+
+      // ================= 1. Splash Screen (3.5s) =================
+      function runSplash() {
+        showScene("splash");
+        requestAnimationFrame(() => {
+          $("splash-bar").style.width = "100%";
+        });
+        setTimeout(() => {
+          showScene("entrance");
+          refreshSyncStatus();
+        }, 3500);
+      }
+
+      // ================= 2. Entrance Cutscene =================
+      let enteringLock = false;
+      function enterJangsabu(skipAnim) {
+        if (enteringLock) return;
+        ensureAudio();
+        if (skipAnim) {
+          prepareGameScene();
+          return;
+        }
+        enteringLock = true;
+        const ent = $("scene-entrance");
+        $("entrance-bubble").textContent = "문 열고 들어간다~! 아삭아삭!!";
+        ent.classList.add("entering");
+        setTimeout(() => playDoorChime(), 360);
+        setTimeout(() => ent.classList.add("door-open"), 820);
+        setTimeout(() => {
+          ent.classList.remove("entering", "door-open");
+          $("entrance-bubble").textContent = "통단무지 10개 먹으러 왔다~!";
+          enteringLock = false;
+          prepareGameScene();
+        }, 1280);
+      }
+
+      // ================= 3. Game Logic =================
+      function buildPlate() {
+        const plate = $("danmuji-plate");
+        plate.innerHTML = "";
+        for (let i = 0; i < TOTAL_DANMUJI; i++) {
+          const stick = document.createElement("div");
+          stick.className = "mini-stick";
+          if (i < gameState.eatenCount) stick.classList.add("eaten");
+          else if (i === gameState.eatenCount) stick.classList.add("current");
+          plate.appendChild(stick);
+        }
+      }
+
+      function updateDanmujiVisual(isBiting) {
+        const ratio = Math.max(0, gameState.currentHP / TAPS_PER_DANMUJI);
+        const pct = Math.round(ratio * 100);
+
+        // Clip from top so the whole danmuji shrinks downward from mouth as 우석이 bites it!
+        const fullH = 156;
+        const remainH = Math.max(14, fullH * ratio);
+        const topY = 162 + (fullH - remainH);
+
+        const clipRect = $("danmuji-clip-rect");
+        clipRect.setAttribute("y", topY.toFixed(1));
+        clipRect.setAttribute("height", (remainH + 14).toFixed(1));
+
+        // Push the whole danmuji & both hands UP toward mouth as it gets shorter!
+        const liftUp = (1 - ratio) * 76;
+        const thrust = isBiting ? -12 : 0;
+        $("danmuji-hold-group").style.transform = `translateY(${(-liftUp + thrust).toFixed(1)}px)`;
+
+        // Show jagged bite mark once bitten
+        const biteEdge = $("bite-edge-path");
+        if (ratio < 0.99) {
+          biteEdge.style.display = "block";
+          biteEdge.setAttribute("transform", `translate(0, ${(topY - 166).toFixed(1)})`);
+        } else {
+          biteEdge.style.display = "none";
+        }
+
+        // Progress UI
+        const currentNo = Math.min(TOTAL_DANMUJI, gameState.eatenCount + 1);
+        $("current-danmuji-label").textContent = `🟡 ${currentNo}번째 통단무지 먹는 중`;
+        $("current-bite-pct").textContent = `남은 길이 ${pct}%`;
+        $("bite-fill").style.width = `${pct}%`;
+        $("hud-count").textContent = `${gameState.eatenCount} / ${TOTAL_DANMUJI}`;
+      }
+
+      function prepareGameScene() {
+        cancelAnimationFrame(gameState.rafId);
+        gameState = {
+          running: false,
+          startTime: 0,
+          rafId: null,
+          eatenCount: 0,
+          currentHP: TAPS_PER_DANMUJI,
+          totalTaps: 0,
+          tapTimestamps: [],
+          feverGauge: 0,
+          feverActive: false,
+          biteResetTimer: null,
+          lastRecord: null
+        };
+        $("scene-game").classList.remove("fever");
+        $("hud-time").textContent = "0.00초";
+        $("hud-cps").textContent = "0.0";
+        $("fever-fill").style.width = "0%";
+        $("eyes-normal").style.display = "block";
+        $("eyes-fever").style.display = "none";
+        $("mouth-idle").style.display = "block";
+        $("mouth-bite").style.display = "none";
+        $("ready-overlay").classList.remove("hidden");
+        $("ready-card").style.display = "block";
+        $("countdown-num").style.display = "none";
+        buildPlate();
+        updateDanmujiVisual(false);
+        showScene("game");
+      }
+
+      function startCountdown() {
+        ensureAudio();
+        $("ready-card").style.display = "none";
+        const cd = $("countdown-num");
+        cd.style.display = "block";
+        let step = 3;
+        const tick = () => {
+          cd.style.animation = "none";
+          void cd.offsetWidth;
+          cd.style.animation = "countPop 0.55s ease";
+          if (step > 0) {
+            cd.textContent = String(step);
+            playBeep(false);
+            step--;
+            setTimeout(tick, 680);
+          } else {
+            cd.textContent = "와앙!!";
+            playBeep(true);
+            setTimeout(() => {
+              $("ready-overlay").classList.add("hidden");
+              beginGame();
+            }, 340);
+          }
+        };
+        tick();
+      }
+
+      function beginGame() {
+        gameState.running = true;
+        gameState.startTime = performance.now();
+        gameLoop();
+      }
+
+      function gameLoop() {
+        if (!gameState.running) return;
+        const now = performance.now();
+        const elapsed = (now - gameState.startTime) / 1000;
+        $("hud-time").textContent = `${elapsed.toFixed(2)}초`;
+
+        // Rolling 1s CPS
+        const cutoff = now - 1000;
+        while (gameState.tapTimestamps.length && gameState.tapTimestamps[0] < cutoff) {
+          gameState.tapTimestamps.shift();
+        }
+        const cps = gameState.tapTimestamps.length;
+        $("hud-cps").textContent = cps.toFixed(1);
+
+        // Fever gauge decay
+        gameState.feverGauge = Math.max(0, gameState.feverGauge - (gameState.feverActive ? 0.55 : 0.35));
+        if (gameState.feverActive && gameState.feverGauge <= 8) {
+          setFever(false);
+        }
+        $("fever-fill").style.width = `${Math.min(100, gameState.feverGauge)}%`;
+
+        gameState.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function setFever(active) {
+        gameState.feverActive = active;
+        $("scene-game").classList.toggle("fever", active);
+        $("eyes-normal").style.display = active ? "none" : "block";
+        $("eyes-fever").style.display = active ? "block" : "none";
+      }
+
+      const WORDS = ["아삭!", "와작!", "우걱!", "와앙!", "냠냠!", "오독!"];
+      function spawnEffects(clientX, clientY, customWord) {
+        const layer = $("fx-layer");
+        const rect = layer.getBoundingClientRect();
+        const x = clientX ? clientX - rect.left : rect.width * (0.35 + Math.random() * 0.3);
+        const y = clientY ? clientY - rect.top : rect.height * 0.42;
+
+        const txt = document.createElement("div");
+        txt.className = "pop-text";
+        txt.textContent = customWord || WORDS[Math.floor(Math.random() * WORDS.length)];
+        txt.style.left = `${x}px`;
+        txt.style.top = `${y - 14}px`;
+        if (customWord) {
+          txt.style.fontSize = "27px";
+          txt.style.color = "#4ADE80";
+        }
+        layer.appendChild(txt);
+        setTimeout(() => txt.remove(), 600);
+
+        // Yellow danmuji crumbs from mouth
+        const count = customWord ? 9 : 4;
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.44;
+        for (let i = 0; i < count; i++) {
+          const c = document.createElement("div");
+          c.className = "crumb";
+          c.style.left = `${cx + (Math.random() * 24 - 12)}px`;
+          c.style.top = `${cy + (Math.random() * 14 - 7)}px`;
+          c.style.setProperty("--dx", `${(Math.random() - 0.5) * 140}px`);
+          c.style.setProperty("--dy", `${-30 - Math.random() * 70 + 90}px`);
+          c.style.setProperty("--rot", `${Math.random() * 360}deg`);
+          layer.appendChild(c);
+          setTimeout(() => c.remove(), 560);
+        }
+      }
+
+      function handleChomp(clientX, clientY) {
+        if (!gameState.running) return;
+        const now = performance.now();
+        gameState.totalTaps++;
+        gameState.tapTimestamps.push(now);
+
+        // Fever build
+        gameState.feverGauge = Math.min(100, gameState.feverGauge + (gameState.feverActive ? 4 : 7.5));
+        if (!gameState.feverActive && gameState.feverGauge >= 100) {
+          setFever(true);
+        }
+
+        // Bite damage (1.5x during Fever)
+        const dmg = gameState.feverActive ? 1.5 : 1;
+        gameState.currentHP -= dmg;
+
+        // Character chomp motion
+        const svg = $("wooseok-svg");
+        svg.classList.add("chomp");
+        $("mouth-idle").style.display = "none";
+        $("mouth-bite").style.display = "block";
+        $("cheek-left").style.transform = "scale(1.22)";
+        $("cheek-right").style.transform = "scale(1.22)";
+        $("ear-left").style.transform = "rotate(-10deg)";
+        $("ear-right").style.transform = "rotate(10deg)";
+
+        clearTimeout(gameState.biteResetTimer);
+        gameState.biteResetTimer = setTimeout(() => {
+          svg.classList.remove("chomp");
+          $("mouth-idle").style.display = "block";
+          $("mouth-bite").style.display = "none";
+          $("cheek-left").style.transform = "scale(1)";
+          $("cheek-right").style.transform = "scale(1)";
+          $("ear-left").style.transform = "rotate(0deg)";
+          $("ear-right").style.transform = "rotate(0deg)";
+          updateDanmujiVisual(false);
+        }, 95);
+
+        playCrunch(gameState.feverActive);
+
+        // Finished 1 whole danmuji?
+        if (gameState.currentHP <= 0) {
+          gameState.eatenCount++;
+          playGulp();
+          spawnEffects(clientX, clientY, `꿀꺽! ${gameState.eatenCount}/${TOTAL_DANMUJI}`);
+
+          if (gameState.eatenCount >= TOTAL_DANMUJI) {
+            finishGame();
+            return;
+          }
+          gameState.currentHP = TAPS_PER_DANMUJI;
+          buildPlate();
+        } else {
+          spawnEffects(clientX, clientY, null);
+        }
+
+        updateDanmujiVisual(true);
+      }
+
+      function getRankTitle(sec) {
+        if (sec < 7.5) return "⚡ 장사부 통단무지의 신";
+        if (sec < 10.0) return "🔥 빛의 속도 아삭 마스터";
+        if (sec < 13.0) return "👑 장사부 VVIP 단골 우석이";
+        if (sec < 17.0) return "🐰 야무진 통단무지 사냥꾼";
+        return "💛 여유만만 단무지 미식가";
+      }
+
+      // ================= 4. Finish & Auto-Save Forever =================
+      async function finishGame() {
+        gameState.running = false;
+        cancelAnimationFrame(gameState.rafId);
+        const timeMs = Math.max(100, Math.round(performance.now() - gameState.startTime));
+        const sec = timeMs / 1000;
+        const avgCps = gameState.totalTaps / sec;
+        const title = getRankTitle(sec);
+
+        playFanfare();
+        launchConfetti();
+
+        $("result-time").textContent = `${sec.toFixed(2)}초`;
+        $("result-rank-title").textContent = title;
+        $("result-cps").textContent = `평균 ${avgCps.toFixed(1)}타/초`;
+
+        const lastNick = window.JangsabuDB.getLastNickname();
+        $("input-nickname").value = lastNick;
+        const saveBtn = $("btn-save-nickname");
+        saveBtn.textContent = "기록 등록";
+        saveBtn.classList.remove("saved");
+
+        // ★ IMMEDIATE AUTO-SAVE SO RECORD IS NEVER LOST EVEN IF USER CLOSES APP! ★
+        const saved = await window.JangsabuDB.saveRecord({
+          nickname: lastNick || "익명의 우석이",
+          timeMs,
+          cps: Number(avgCps.toFixed(1)),
+          title
+        });
+        gameState.lastRecord = saved;
+
+        $("autosave-pill").textContent = saved.synced
+          ? "☁️ 클라우드 + 기기 3중 영구저장 완료!"
+          : "✅ 기기에 안전 자동저장 완료! (절대 안 사라짐)";
+
+        const syncRes = await window.JangsabuDB.syncAll();
+        const myIndex = syncRes.records.findIndex((r) => r.id === saved.id);
+        $("result-placement").textContent = myIndex >= 0 ? `현재 전체 ${myIndex + 1}위 / ${syncRes.records.length}명` : "기록 저장됨";
+
+        showScene("result");
+      }
+
+      async function commitNickname() {
+        if (!gameState.lastRecord) return;
+        const nick = ($("input-nickname").value || "").trim();
+        if (!nick) {
+          showToast("닉네임을 입력해 주세요!");
+          $("input-nickname").focus();
+          return;
+        }
+        window.JangsabuDB.setLastNickname(nick);
+        const updated = await window.JangsabuDB.saveRecord({
+          ...gameState.lastRecord,
+          nickname: nick
+        });
+        gameState.lastRecord = updated;
+
+        const saveBtn = $("btn-save-nickname");
+        saveBtn.textContent = "✓ 등록됨";
+        saveBtn.classList.add("saved");
+
+        $("autosave-pill").textContent = updated.synced
+          ? `☁️ '${nick}' 기록 클라우드 영구저장 완료!`
+          : `✅ '${nick}' 기기 영구보관 완료! (서버 연결 시 자동 동기화)`;
+
+        const syncRes = await window.JangsabuDB.syncAll();
+        const idx = syncRes.records.findIndex((r) => r.id === updated.id);
+        if (idx >= 0) {
+          $("result-placement").textContent = `현재 전체 ${idx + 1}위 / ${syncRes.records.length}명`;
+        }
+        showToast(`🏆 '${nick}'님의 기록이 영구 저장되었습니다!`);
+      }
+
+      // ================= Share Challenge =================
+      async function shareGame(withScore) {
+        const url = window.location.href.split("#")[0];
+        let text = "🟡 신서하가 만든 [장사부의 통단무지 빨리 먹기]!\n우석이랑 통단무지 10개 누가 제일 빨리 먹는지 대결하자! 👇";
+        if (withScore && gameState.lastRecord) {
+          const sec = (gameState.lastRecord.timeMs / 1000).toFixed(2);
+          const nick = gameState.lastRecord.nickname || "나";
+          text = `🏆 [${nick}] 장사부 통단무지 10개 ${sec}초 완식! (${gameState.lastRecord.title})\n이 기록 깰 수 있어?! 도전해 봐! 👇`;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "신서하가 만든 장사부의 통단무지 빨리 먹기", text, url });
+            return;
+          } catch (e) {}
+        }
+        try {
+          await navigator.clipboard.writeText(`${text}\n${url}`);
+          showToast("📋 도전장 링크가 복사되었습니다! 카톡에 붙여넣기 하세요!");
+        } catch (e) {
+          showToast("링크를 주소창에서 복사해 공유해 주세요!");
+        }
+      }
+
+      // ================= Ranking Modal =================
+      async function openRankingModal() {
+        $("modal-ranking").classList.add("open");
+        $("ranking-list").innerHTML = `<div style="text-align:center; padding:24px; color:#64748B; font-weight:700;">기록 불러오는 중...</div>`;
+        const res = await window.JangsabuDB.syncAll();
+        renderRankingModal(res);
+      }
+
+      function renderRankingModal(syncResult) {
+        const banner = $("ranking-cloud-banner");
+        if (syncResult.cloudConnected) {
+          banner.className = "cloud-banner connected";
+          banner.innerHTML = `☁️ <b>실시간 영구 서버 연결됨!</b> 엄마·언니·친구들 기록이 전부 합쳐져 영구 보관됩니다. (총 ${syncResult.records.length}건)`;
+        } else {
+          banner.className = "cloud-banner";
+          banner.innerHTML = `📱 <b>내 기기 이중 백업 모드</b> (이 핸드폰 기록은 절대 안 빠짐!)<br/>다른 사람과 랭킹을 합치려면 <b>⚙️ 기록서버</b>에서 Firebase 주소를 연결하세요.`;
+        }
+
+        const myDevId = window.JangsabuDB.getDeviceId();
+        let list = syncResult.records;
+        if (currentTab === "mine") {
+          list = list.filter((r) => r.isMine || r.deviceId === myDevId);
+        } else {
+          list = list.slice(0, 50);
+        }
+
+        const container = $("ranking-list");
+        if (!list.length) {
+          container.innerHTML = `<div style="text-align:center; padding:30px 10px; color:#64748B; font-weight:700;">아직 등록된 기록이 없어요!<br/>첫 번째 통단무지 기록을 세워 보세요! 🟡</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map((r, i) => {
+          const rank = i + 1;
+          const topCls = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
+          const mineCls = (r.isMine || r.deviceId === myDevId) ? "mine" : "";
+          const sec = (r.timeMs / 1000).toFixed(2);
+          const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+          const syncIcon = r.synced ? "☁️ 클라우드 보관" : "📱 기기 영구보관";
+          const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank;
+          return `
+            <div class="rank-item ${topCls} ${mineCls}">
+              <div class="rank-num">${medal}</div>
+              <div class="rank-info">
+                <div class="rank-name">${escapeHtml(r.nickname)}</div>
+                <div class="rank-sub">${escapeHtml(r.title || "")} · ${dateStr}</div>
+              </div>
+              <div class="rank-score">
+                <div class="rank-sec">${sec}초</div>
+                <div class="rank-sync">${syncIcon}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      // ================= Confetti =================
+      function launchConfetti() {
+        const canvas = $("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = $("app").clientWidth;
+        canvas.height = $("app").clientHeight;
+        const colors = ["#FFD600", "#1565C0", "#EF4444", "#22C55E", "#F472B6", "#FFFFFF"];
+        const pieces = Array.from({ length: 75 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.8 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frames = 0;
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frames++;
+          if (frames < 150) requestAnimationFrame(draw);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        draw();
+      }
+
+      // ================= Event Bindings =================
+      // Multi-touch safe rapid tapping
+      const arena = $("tap-arena");
+      let lastTouchTime = 0;
+      arena.addEventListener("touchstart", (e) => {
+        if (!gameState.running) return;
+        e.preventDefault();
+        lastTouchTime = Date.now();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          handleChomp(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+
+      arena.addEventListener("mousedown", (e) => {
+        if (!gameState.running) return;
+        if (Date.now() - lastTouchTime < 450) return;
+        handleChomp(e.clientX, e.clientY);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (gameState.running && (e.code === "Space" || e.code === "Enter") && !e.repeat) {
+          e.preventDefault();
+          handleChomp(null, null);
+        }
+      });
+
+      $("btn-enter-shop").addEventListener("click", () => enterJangsabu(false));
+      $("btn-skip-cutscene").addEventListener("click", () => enterJangsabu(true));
+      $("btn-start-match").addEventListener("click", startCountdown);
+      $("btn-retry").addEventListener("click", prepareGameScene);
+      $("btn-home-game").addEventListener("click", () => {
+        gameState.running = false;
+        cancelAnimationFrame(gameState.rafId);
+        showScene("entrance");
+        refreshSyncStatus();
+      });
+
+      $("btn-sound-home").addEventListener("click", toggleSound);
+      $("btn-sound-game").addEventListener("click", toggleSound);
+
+      $("btn-save-nickname").addEventListener("click", commitNickname);
+      $("input-nickname").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") commitNickname();
+      });
+
+      $("btn-share-home").addEventListener("click", () => shareGame(false));
+      $("btn-share-result").addEventListener("click", () => shareGame(true));
+
+      $("btn-open-ranking-home").addEventListener("click", openRankingModal);
+      $("btn-open-ranking-result").addEventListener("click", openRankingModal);
+      $("btn-rank-game").addEventListener("click", openRankingModal);
+
+      $("tab-global").addEventListener("click", async () => {
+        currentTab = "global";
+        $("tab-global").classList.add("active");
+        $("tab-mine").classList.remove("active");
+        renderRankingModal(await window.JangsabuDB.syncAll());
+      });
+      $("tab-mine").addEventListener("click", async () => {
+        currentTab = "mine";
+        $("tab-mine").classList.add("active");
+        $("tab-global").classList.remove("active");
+        renderRankingModal(await window.JangsabuDB.syncAll());
+      });
+
+      $("btn-sync-now").addEventListener("click", async () => {
+        showToast("🔄 서버와 동기화 중...");
+        const res = await window.JangsabuDB.syncAll();
+        renderRankingModal(res);
+        refreshSyncStatus();
+        showToast(res.cloudConnected ? `☁️ 동기화 완료! (총 ${res.records.length}개)` : "📱 현재 기기 백업 모드입니다.");
+      });
+
+      $("btn-export-json").addEventListener("click", async () => {
+        const json = await window.JangsabuDB.exportBackupJson();
+        const blob = new Blob([json], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `jangsabu-records-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("💾 모든 기록이 JSON 백업 파일로 저장되었습니다!");
+      });
+
+      $("btn-import-json").addEventListener("click", () => $("file-import-json").click());
+      $("file-import-json").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const count = await window.JangsabuDB.importBackupJson(text);
+          const res = await window.JangsabuDB.syncAll();
+          renderRankingModal(res);
+          refreshSyncStatus();
+          showToast(`📂 복원 완료! 총 ${count}개 기록이 안전하게 합쳐졌습니다.`);
+        } catch (err) {
+          showToast("❌ 올바른 백업 파일이 아닙니다.");
+        }
+        e.target.value = "";
+      });
+
+      // Settings modal (Firebase URL)
+      function openSettings() {
+        $("input-db-url").value = window.JangsabuDB.getDbUrl();
+        $("db-test-msg").textContent = "";
+        $("modal-settings").classList.add("open");
+      }
+      $("btn-settings-home").addEventListener("click", openSettings);
+      $("sync-status-pill").addEventListener("click", openSettings);
+
+      $("btn-save-db-url").addEventListener("click", async () => {
+        const url = $("input-db-url").value.trim();
+        const msgEl = $("db-test-msg");
+        if (!url) {
+          window.JangsabuDB.setCustomDbUrl("");
+          msgEl.style.color = "#475569";
+          msgEl.textContent = "초기화됨 (config.js 설정 또는 기기 단독 모드로 동작)";
+          refreshSyncStatus();
+          return;
+        }
+        msgEl.style.color = "#1565C0";
+        msgEl.textContent = "연결 확인 중...";
+        const test = await window.JangsabuDB.testConnection(url);
+        msgEl.style.color = test.ok ? "#059669" : "#DC2626";
+        msgEl.textContent = test.message;
+        if (test.ok) {
+          window.JangsabuDB.setCustomDbUrl(url);
+          await refreshSyncStatus();
+          showToast("☁️ 영구 기록 서버 연결 완료!");
+        }
+      });
+
+      document.querySelectorAll(".close-btn").forEach((btn) => {
+        btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+        bd.addEventListener("click", (e) => {
+          if (e.target === bd) bd.classList.remove("open");
+        });
+      });
+
+      // PWA Service Worker & Native Install Button
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        $("btn-install-app").style.display = "inline-flex";
+      });
+      $("btn-install-app").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          $("btn-install-app").style.display = "none";
+          showToast("📲 홈 화면에 앱이 설치되고 있습니다!");
+        }
+        deferredInstallPrompt = null;
+      });
+
+      // Boot!
+      runSplash();
+    })();
+  </script>
+</body>
+</html>
