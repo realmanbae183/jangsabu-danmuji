@@ -21,5 +21,5 @@ window.APP_CONFIG = {
 
   // 여기에 Firebase Realtime Database 주소를 입력하세요 (끝에 / 제외)
   // 예시: "https://jangsabu-danmuji-default-rtdb.asia-southeast1.firebasedatabase.app"
-  FIREBASE_DB_URL: ""
+  FIREBASE_DB_URL: "https://jangsabu-danmuji-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
